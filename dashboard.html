@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وكيل دفاع قاعدة البيانات</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap');
+
+        :root {
+            --bg: #070c12;
+            --bg-2: #0b1219;
+            --panel: rgba(12, 19, 28, 0.78);
+            --panel-strong: rgba(12, 20, 30, 0.94);
+            --border: rgba(140, 214, 173, 0.14);
+            --text: #e8f5ec;
+            --muted: #9eb7a8;
+            --green: #35dd84;
+            --green-2: #13b96a;
+            --green-soft: rgba(53, 221, 132, 0.12);
+            --cyan: #68e0ff;
+            --danger: #ff6b7d;
+            --warning: #f5c45d;
+            --shadow: 0 26px 70px rgba(0, 0, 0, 0.42);
+            --radius: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+        }
+
+        body {
+            font-family: 'Almarai', 'Tahoma', 'Arial', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top right, rgba(53, 221, 132, 0.12), transparent 30%),
+                radial-gradient(circle at top left, rgba(104, 224, 255, 0.10), transparent 24%),
+                linear-gradient(180deg, var(--bg), var(--bg-2));
+            padding: 22px;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(circle at center, black, transparent 84%);
+        }
+
+        .shell {
+            max-width: 1480px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 18px 22px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, rgba(18, 25, 34, 0.95), rgba(11, 17, 25, 0.9));
+            box-shadow: var(--shadow);
+            margin-bottom: 18px;
+            backdrop-filter: blur(18px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(145deg, rgba(53,221,132,0.18), rgba(104,224,255,0.10));
+            border: 1px solid rgba(140, 214, 173, 0.25);
+            color: var(--green);
+            font-size: 24px;
+            font-weight: 800;
+            flex: 0 0 auto;
+        }
+
+        .brand-copy h1 {
+            font-size: clamp(24px, 3vw, 36px);
+            line-height: 1.08;
+            letter-spacing: -0.04em;
+            color: #f3fbf7;
+            margin-bottom: 4px;
+        }
+
+        .brand-copy p {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 14px;
+            max-width: 76ch;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(140, 214, 173, 0.2);
+            background: rgba(255,255,255,0.03);
+            color: #d8f5e7;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+        }
+
+        .lang-btn,
+        .refresh-btn {
+            appearance: none;
+            border: 1px solid rgba(140, 214, 173, 0.22);
+            border-radius: 16px;
+            padding: 12px 16px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+
+        .lang-btn {
+            background: rgba(255,255,255,0.03);
+            color: #dff8e9;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(180deg, rgba(53,221,132,0.16), rgba(19,185,106,0.12));
+            color: #dff8e9;
+        }
+
+        .lang-btn:hover,
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(53, 221, 132, 0.45);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.35fr 0.85fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .hero-card,
+        .panel,
+        .mini-panel {
+            background: linear-gradient(180deg, var(--panel), rgba(10, 16, 24, 0.9));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .hero-card {
+            padding: 26px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .hero-card h2 {
+            font-size: clamp(28px, 4vw, 52px);
+            line-height: 1.02;
+            letter-spacing: -0.05em;
+            color: #f8fffb;
+            margin-bottom: 10px;
+        }
+
+        .hero-card .lead {
+            color: #bfd4c8;
+            font-size: 15px;
+            line-height: 1.9;
+            max-width: 82ch;
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .metric-chip {
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(140, 214, 173, 0.12);
+        }
+
+        .metric-chip span {
+            display: block;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            color: #f4fff8;
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .hero-side {
+            display: grid;
+            gap: 16px;
+        }
+
+        .mini-panel {
+            padding: 18px;
+        }
+
+        .mini-panel h3 {
+            color: #f6fbf8;
+            font-size: 16px;
+            margin-bottom: 14px;
+            letter-spacing: -0.02em;
+        }
+
+        .mini-stack {
+            display: grid;
+            gap: 10px;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 14px;
+            border-radius: 16px;
+            border: 1px solid rgba(140, 214, 173, 0.12);
+            background: rgba(255,255,255,0.03);
+        }
+
+        .status-row .label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-row .value {
+            color: #f5fbf7;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: left;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 310px minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        .sidebar {
+            display: grid;
+            gap: 16px;
+            position: sticky;
+            top: 16px;
+        }
+
+        .panel {
+            padding: 18px;
+        }
+
+        .panel h3 {
+            color: #f7fcf9;
+            font-size: 17px;
+            margin-bottom: 14px;
+            letter-spacing: -0.02em;
+        }
+
+        .panel .note {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin-bottom: 14px;
+        }
+
+        .detail-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .detail-item {
+            padding: 12px 14px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(140, 214, 173, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .detail-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .detail-value {
+            color: #f6fbf8;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: left;
+        }
+
+        .workspace {
+            display: grid;
+            gap: 16px;
+        }
+
+        .timeline-card {
+            padding: 18px;
+        }
+
+        .timeline-card h3,
+        .chart-card h3,
+        .stream-card h3,
+        .feed-card h3 {
+            color: #f8fffb;
+            font-size: 17px;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .timeline-card .note,
+        .chart-card .note,
+        .stream-card .note,
+        .feed-card .note {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin-bottom: 14px;
+        }
+
+        .timeline-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .timeline-item {
+            padding: 14px 15px;
+            border-radius: 16px;
+            border: 1px solid rgba(140, 214, 173, 0.12);
+            background: rgba(255,255,255,0.03);
+        }
+
+        .timeline-item .topline {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .timeline-item .query {
+            color: #f7fcf9;
+            font-weight: 800;
+            line-height: 1.6;
+        }
+
+        .timeline-item .meta,
+        .timeline-item .time {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .timeline-item .action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .action-allowed { background: rgba(53,221,132,0.14); color: #bdf5d5; }
+        .action-warned { background: rgba(245,196,93,0.14); color: #ffe09c; }
+        .action-blocked { background: rgba(255,107,125,0.14); color: #ffbfca; }
+
+        .dual-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .chart-card,
+        .stream-card,
+        .feed-card {
+            padding: 18px;
+            min-height: 100%;
+        }
+
+        .chart-box {
+            min-height: 280px;
+            border-radius: 18px;
+            padding: 18px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+            border: 1px solid rgba(140, 214, 173, 0.12);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            gap: 14px;
+        }
+
+        .bar {
+            flex: 1;
+            min-height: 34px;
+            border-radius: 16px 16px 8px 8px;
+            position: relative;
+            background: linear-gradient(180deg, rgba(104,224,255,0.55), rgba(53,221,132,0.95));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 12px 24px rgba(0,0,0,0.22);
+        }
+
+        .bar.success { background: linear-gradient(180deg, rgba(107, 255, 182, 0.65), rgba(53,221,132,0.95)); }
+        .bar.warning { background: linear-gradient(180deg, rgba(245,196,93,0.55), rgba(202,145,29,0.92)); }
+        .bar.danger { background: linear-gradient(180deg, rgba(255,107,125,0.55), rgba(190,52,73,0.94)); }
+
+        .bar-value {
+            position: absolute;
+            top: -26px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: #eafdf2;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -28px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .list {
+            display: grid;
+            gap: 10px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-inline-end: 4px;
+        }
+
+        .item {
+            padding: 14px 15px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(140, 214, 173, 0.12);
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .name {
+            color: #f7fcf9;
+            font-weight: 800;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 11px;
+            border-radius: 999px;
+            background: rgba(53,221,132,0.12);
+            color: #bbf6d4;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .alert-item.critical { border-color: rgba(255,107,125,0.25); background: rgba(255,107,125,0.04); }
+        .alert-item.high { border-color: rgba(245,196,93,0.25); background: rgba(245,196,93,0.04); }
+
+        .alert-severity {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            margin-inline-end: 8px;
+            background: rgba(53,221,132,0.12);
+            color: #bbf6d4;
+        }
+
+        .severity-critical { background: rgba(255,107,125,0.18); color: #ffc2cf; }
+        .severity-high { background: rgba(245,196,93,0.18); color: #ffe2a5; }
+        .severity-medium { background: rgba(104,224,255,0.12); color: #c0edff; }
+        .severity-low { background: rgba(53,221,132,0.12); color: #c2f7d8; }
+
+        .actions {
+            margin-top: 14px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px 18px;
+            color: var(--muted);
+        }
+
+        .spinner {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 4px solid rgba(255,255,255,0.10);
+            border-top-color: var(--green);
+            border-right-color: var(--cyan);
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 14px;
+        }
+
+        .footer-note {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+            text-align: center;
+            padding-top: 6px;
+        }
+
+        .is-english {
+            direction: ltr;
+        }
+
+        .is-english .topbar,
+        .is-english .hero,
+        .is-english .layout,
+        .is-english .topbar-actions,
+        .is-english .brand,
+        .is-english .item-row,
+        .is-english .timeline-item .topline,
+        .is-english .status-row,
+        .is-english .detail-item {
+            direction: ltr;
+        }
+
+        .is-english .detail-value,
+        .is-english .status-row .value,
+        .is-english .timeline-item .time {
+            text-align: left;
+        }
+
+        .is-english .hero-card h2,
+        .is-english .brand-copy h1,
+        .is-english .brand-copy p,
+        .is-english .panel h3,
+        .is-english .note,
+        .is-english .timeline-item .query,
+        .is-english .timeline-item .meta,
+        .is-english .footer-note,
+        .is-english .metric-label,
+        .is-english .detail-label,
+        .is-english .status-row .label,
+        .is-english .bar-label {
+            text-align: left;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1180px) {
+            .hero,
+            .layout,
+            .dual-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 12px;
+            }
+
+            .topbar,
+            .hero-card,
+            .panel,
+            .mini-panel,
+            .timeline-card,
+            .chart-card,
+            .stream-card,
+            .feed-card {
+                padding: 16px;
+            }
+
+            .hero-metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .topbar-actions {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">DB</div>
+                <div class="brand-copy">
+                    <h1 id="pageTitle">وكيل دفاع قاعدة البيانات</h1>
+                    <p id="pageSubtitle">منصة رقابية متقدمة لمتابعة الاستعلامات، وقياس المخاطر، ورصد السلوك الشاذ ضمن بيئة أمنية ذات طابع عملياتي احترافي.</p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <span class="badge" id="liveBadge">مراقبة مباشرة</span>
+                <span class="badge" id="lastRefreshGlobal">آخر تحديث: --</span>
+                <button class="lang-btn" id="langButtonTop" type="button" onclick="toggleLanguage()">English</button>
+                <button class="refresh-btn" id="refreshTopButton" type="button" onclick="refreshData()">تحديث</button>
+            </div>
+        </header>
+
+        <section class="hero">
+            <div class="hero-card">
+                <div>
+                    <div class="eyebrow" id="heroEyebrow">وضع الحماية</div>
+                    <h2 id="heroTitle">رؤية موحَّدة للعمليات، والتحليل، والاستجابة.</h2>
+                    <p class="lead" id="heroLead">تجمع هذه الواجهة بين مؤشرات المخاطر، وتوزيع الاستعلامات، والتنبيهات الأمنية في شاشة واحدة مصممة لاتخاذ القرار بسرعة ووضوح.</p>
+                </div>
+
+                <div class="hero-metrics" id="heroMetrics">
+                    <div class="metric-chip">
+                        <span class="metric-label" id="metricUsersLabel">إجمالي المستخدمين</span>
+                        <span class="metric-value" id="metricUsersValue">0</span>
+                    </div>
+                    <div class="metric-chip">
+                        <span class="metric-label" id="metricQueriesLabel">إجمالي الاستعلامات</span>
+                        <span class="metric-value" id="metricQueriesValue">0</span>
+                    </div>
+                    <div class="metric-chip">
+                        <span class="metric-label" id="metricAlertsLabel">إجمالي التنبيهات</span>
+                        <span class="metric-value" id="metricAlertsValue">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-side">
+                <div class="mini-panel">
+                    <h3 id="systemHeading">الحالة الأمنية</h3>
+                    <div class="mini-stack">
+                        <div class="status-row">
+                            <span class="label" id="systemModeLabel">الوضع</span>
+                            <span class="value" id="systemModeValue">جاهز للمراقبة</span>
+                        </div>
+                        <div class="status-row">
+                            <span class="label" id="systemRuleLabel">التحكم</span>
+                            <span class="value" id="systemRuleValue">تقييم فوري</span>
+                        </div>
+                        <div class="status-row">
+                            <span class="label" id="systemLangLabel">اللغة</span>
+                            <span class="value" id="systemLangValue">العربية</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mini-panel">
+                    <h3 id="quickActionsHeading">إجراءات سريعة</h3>
+                    <div class="mini-stack">
+                        <button class="refresh-btn" id="sideRefreshButton" type="button" onclick="refreshData()">تحديث فوري</button>
+                        <button class="lang-btn" id="langButtonSide" type="button" onclick="toggleLanguage()">English</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="layout">
+            <aside class="sidebar">
+                <div class="panel">
+                    <h3 id="sidebarTitle">مؤشرات الموقف</h3>
+                    <p class="note" id="sidebarNote">ملخص تنفيذي يوضح أعلى نقاط الاهتمام خلال الساعات الأربع والعشرين الماضية.</p>
+                    <div class="detail-list" id="overviewList">
+                        <div class="detail-item">
+                            <span class="detail-label" id="detailAllowedLabel">سماح</span>
+                            <span class="detail-value" id="detailAllowedValue">0</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label" id="detailWarnedLabel">تنبيه</span>
+                            <span class="detail-value" id="detailWarnedValue">0</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label" id="detailBlockedLabel">حظر</span>
+                            <span class="detail-value" id="detailBlockedValue">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3 id="policyTitle">السياسات النشطة</h3>
+                    <p class="note" id="policyNote">يعمل المحرك وفق عتبات محددة للكشف المبكر، والتصعيد، والعزل عند الحاجة.</p>
+                    <div class="detail-list">
+                        <div class="detail-item">
+                            <span class="detail-label" id="policyRiskLabel">عتبة الحظر</span>
+                            <span class="detail-value">70+</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label" id="policyWarnLabel">عتبة التنبيه</span>
+                            <span class="detail-value">30+</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label" id="policyRateLabel">الحد اليومي</span>
+                            <span class="detail-value">100 / دقيقة</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="workspace">
+                <div class="timeline-card panel">
+                    <h3 id="timelineTitle">تسلسل القرارات الحديثة</h3>
+                    <p class="note" id="timelineNote">سجل مُصغَّر يوضح آخر الاستعلامات المصنفة وقرارات المحرك تجاهها.</p>
+                    <div class="timeline-grid" id="recentDecisionsList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            جارٍ تحميل السجل...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dual-grid">
+                    <div class="chart-card panel">
+                        <h3 id="chartTitle">توزيع الاستعلامات</h3>
+                        <p class="note" id="chartNote">مقارنة بصرية بين الحالات المسموح بها، والتنبيهات، والحظر.</p>
+                        <div class="chart-box" id="queryChart">
+                            <div class="loading" style="width: 100%;">
+                                <div class="spinner"></div>
+                                جارٍ إعداد الرسم...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stream-card panel">
+                        <h3 id="riskTitle">المستخدمون الأعلى خطورة</h3>
+                        <p class="note" id="riskNote">قائمة مختصرة للحسابات التي أظهرت سلوكاً يستدعي الانتباه.</p>
+                        <div class="list" id="riskUsersList">
+                            <div class="loading">
+                                <div class="spinner" style="width: 30px; height: 30px;"></div>
+                                جارٍ تحميل القائمة...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feed-card panel">
+                    <h3 id="alertsTitle">أحدث التنبيهات الأمنية</h3>
+                    <p class="note" id="alertsNote">الأحداث الأمنية الأحدث مع تصنيف مستوى الخطورة وإشارة الحالة.</p>
+                    <div class="list" id="alertsList">
+                        <div class="loading">
+                            <div class="spinner" style="width: 30px; height: 30px;"></div>
+                            جارٍ تحميل التنبيهات...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-note" id="footerNote">تعرض هذه الواجهة بيانات تشغيلية لحظية وتتكامل مع الواجهة البرمجية الحالية دون تغيير في منطق الحماية.</div>
+            </main>
+        </section>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        const translations = {
+            ar: {
+                title: 'وكيل دفاع قاعدة البيانات',
+                subtitle: 'منصة رقابية متقدمة لمتابعة الاستعلامات، وقياس المخاطر، ورصد السلوك الشاذ ضمن بيئة أمنية ذات طابع عملياتي احترافي.',
+                liveBadge: 'مراقبة مباشرة',
+                eyebrow: 'وضع الحماية',
+                heroTitle: 'رؤية موحَّدة للعمليات، والتحليل، والاستجابة.',
+                heroLead: 'تجمع هذه الواجهة بين مؤشرات المخاطر، وتوزيع الاستعلامات، والتنبيهات الأمنية في شاشة واحدة مصممة لاتخاذ القرار بسرعة ووضوح.',
+                systemHeading: 'الحالة الأمنية',
+                systemModeLabel: 'الوضع',
+                systemModeValue: 'جاهز للمراقبة',
+                systemRuleLabel: 'التحكم',
+                systemRuleValue: 'تقييم فوري',
+                systemLangLabel: 'اللغة',
+                systemLangValue: 'العربية',
+                quickActionsHeading: 'إجراءات سريعة',
+                sidebarTitle: 'مؤشرات الموقف',
+                sidebarNote: 'ملخص تنفيذي يوضح أعلى نقاط الاهتمام خلال الساعات الأربع والعشرين الماضية.',
+                policyTitle: 'السياسات النشطة',
+                policyNote: 'يعمل المحرك وفق عتبات محددة للكشف المبكر، والتصعيد، والعزل عند الحاجة.',
+                policyRiskLabel: 'عتبة الحظر',
+                policyWarnLabel: 'عتبة التنبيه',
+                policyRateLabel: 'الحد اليومي',
+                timelineTitle: 'تسلسل القرارات الحديثة',
+                timelineNote: 'سجل مُصغَّر يوضح آخر الاستعلامات المصنفة وقرارات المحرك تجاهها.',
+                chartTitle: 'توزيع الاستعلامات',
+                chartNote: 'مقارنة بصرية بين الحالات المسموح بها، والتنبيهات، والحظر.',
+                riskTitle: 'المستخدمون الأعلى خطورة',
+                riskNote: 'قائمة مختصرة للحسابات التي أظهرت سلوكاً يستدعي الانتباه.',
+                alertsTitle: 'أحدث التنبيهات الأمنية',
+                alertsNote: 'الأحداث الأمنية الأحدث مع تصنيف مستوى الخطورة وإشارة الحالة.',
+                footer: 'تعرض هذه الواجهة بيانات تشغيلية لحظية وتتكامل مع الواجهة البرمجية الحالية دون تغيير في منطق الحماية.',
+                refresh: 'تحديث فوري',
+                refreshTop: 'تحديث',
+                refreshSide: 'تحديث فوري',
+                noRisk: 'لا توجد حالياً حسابات مصنفة ضمن مستوى الخطورة المرتفع.',
+                noAlerts: 'لا توجد تنبيهات أمنية حديثة خلال النطاق الزمني المحدد.',
+                noDecisions: 'لا توجد قرارات حديثة لعرضها.',
+                loadingMetrics: 'جارٍ تحميل المؤشرات التشغيلية...',
+                loadingChart: 'جارٍ إعداد الرسم...',
+                loadingList: 'جارٍ تحميل القائمة...',
+                loadingAlerts: 'جارٍ تحميل التنبيهات...',
+                allowed: 'سماح',
+                warned: 'تنبيه',
+                blocked: 'حظر',
+                queries: 'استعلامات',
+                language: 'العربية',
+                direction: 'من اليمين إلى اليسار',
+                security: 'منصة أمنية',
+                chartAllowed: 'السماح',
+                chartWarned: 'التنبيه',
+                chartBlocked: 'الحظر',
+                allowedShort: 'مسموح',
+                warningShort: 'تنبيه',
+                blockedShort: 'محظور',
+                recent: 'حديث',
+                actionAllowed: 'مسموح',
+                actionWarned: 'تنبيه',
+                actionBlocked: 'محظور',
+                actionFresh: 'حديث',
+                queryLabel: 'الاستعلام',
+                scoreLabel: 'الخطورة',
+                userLabel: 'المستخدم',
+                noData: 'لا توجد بيانات'
+            },
+            en: {
+                title: 'Database Defense Agent',
+                subtitle: 'An advanced monitoring platform for query surveillance, risk scoring, and anomaly detection within a professional security operations environment.',
+                liveBadge: 'Live Monitoring',
+                eyebrow: 'Protection Mode',
+                heroTitle: 'Unified visibility for operations, analysis, and response.',
+                heroLead: 'This interface brings risk indicators, query distribution, and security notifications into a single screen designed for fast, confident decisions.',
+                systemHeading: 'Security Status',
+                systemModeLabel: 'Mode',
+                systemModeValue: 'Ready for monitoring',
+                systemRuleLabel: 'Control',
+                systemRuleValue: 'Immediate assessment',
+                systemLangLabel: 'Language',
+                systemLangValue: 'English',
+                quickActionsHeading: 'Quick Actions',
+                sidebarTitle: 'Situation Indicators',
+                sidebarNote: 'An executive summary of the most important operational signals from the last 24 hours.',
+                policyTitle: 'Active Policies',
+                policyNote: 'The engine operates with defined thresholds for early detection, escalation, and isolation when required.',
+                policyRiskLabel: 'Block threshold',
+                policyWarnLabel: 'Warn threshold',
+                policyRateLabel: 'Daily limit',
+                timelineTitle: 'Recent Decision Timeline',
+                timelineNote: 'A compact log of the most recent classified queries and the engine decisions behind them.',
+                chartTitle: 'Query Distribution',
+                chartNote: 'Visual comparison of allowed, warned, and blocked activity.',
+                riskTitle: 'Highest Risk Users',
+                riskNote: 'A concise list of accounts that demonstrated attention-worthy behavior.',
+                alertsTitle: 'Latest Security Alerts',
+                alertsNote: 'The most recent security events with severity and status markers.',
+                footer: 'This interface presents live operational data and integrates with the current API without altering core protection logic.',
+                refresh: 'Refresh Now',
+                refreshTop: 'Refresh',
+                refreshSide: 'Refresh Now',
+                noRisk: 'No accounts are currently classified within the high-risk tier.',
+                noAlerts: 'No recent security alerts within the selected time window.',
+                noDecisions: 'No recent decisions to display.',
+                loadingMetrics: 'Loading operational metrics...',
+                loadingChart: 'Preparing chart...',
+                loadingList: 'Loading list...',
+                loadingAlerts: 'Loading alerts...',
+                allowed: 'Allowed',
+                warned: 'Warned',
+                blocked: 'Blocked',
+                queries: 'queries',
+                language: 'English',
+                direction: 'Left to right',
+                security: 'Security Platform',
+                chartAllowed: 'Allowed',
+                chartWarned: 'Warned',
+                chartBlocked: 'Blocked',
+                allowedShort: 'Allowed',
+                warningShort: 'Warned',
+                blockedShort: 'Blocked',
+                recent: 'Recent',
+                actionAllowed: 'Allowed',
+                actionWarned: 'Warned',
+                actionBlocked: 'Blocked',
+                actionFresh: 'Recent',
+                queryLabel: 'Query',
+                scoreLabel: 'Risk',
+                userLabel: 'User',
+                noData: 'No data'
+            }
+        };
+
+        let currentLanguage = localStorage.getItem('dashboardLanguage') || 'ar';
+        window.__latestDashboardData = null;
+        window.__latestLogs = [];
+
+        function t(key) {
+            return translations[currentLanguage][key];
+        }
+
+        function applyLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('dashboardLanguage', lang);
+
+            const root = document.documentElement;
+            root.lang = lang === 'ar' ? 'ar' : 'en';
+            root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.body.classList.toggle('is-english', lang === 'en');
+            document.title = lang === 'ar' ? 'وكيل دفاع قاعدة البيانات' : 'Database Defense Agent';
+
+            document.getElementById('pageTitle').textContent = t('title');
+            document.getElementById('pageSubtitle').textContent = t('subtitle');
+            document.getElementById('liveBadge').textContent = t('liveBadge');
+            document.getElementById('heroEyebrow').textContent = t('eyebrow');
+            document.getElementById('heroTitle').textContent = t('heroTitle');
+            document.getElementById('heroLead').textContent = t('heroLead');
+            document.getElementById('systemHeading').textContent = t('systemHeading');
+            document.getElementById('systemModeLabel').textContent = t('systemModeLabel');
+            document.getElementById('systemModeValue').textContent = t('systemModeValue');
+            document.getElementById('systemRuleLabel').textContent = t('systemRuleLabel');
+            document.getElementById('systemRuleValue').textContent = t('systemRuleValue');
+            document.getElementById('systemLangLabel').textContent = t('systemLangLabel');
+            document.getElementById('systemLangValue').textContent = t('systemLangValue');
+            document.getElementById('quickActionsHeading').textContent = t('quickActionsHeading');
+            document.getElementById('sidebarTitle').textContent = t('sidebarTitle');
+            document.getElementById('sidebarNote').textContent = t('sidebarNote');
+            document.getElementById('policyTitle').textContent = t('policyTitle');
+            document.getElementById('policyNote').textContent = t('policyNote');
+            document.getElementById('policyRiskLabel').textContent = t('policyRiskLabel');
+            document.getElementById('policyWarnLabel').textContent = t('policyWarnLabel');
+            document.getElementById('policyRateLabel').textContent = t('policyRateLabel');
+            document.getElementById('timelineTitle').textContent = t('timelineTitle');
+            document.getElementById('timelineNote').textContent = t('timelineNote');
+            document.getElementById('chartTitle').textContent = t('chartTitle');
+            document.getElementById('chartNote').textContent = t('chartNote');
+            document.getElementById('riskTitle').textContent = t('riskTitle');
+            document.getElementById('riskNote').textContent = t('riskNote');
+            document.getElementById('alertsTitle').textContent = t('alertsTitle');
+            document.getElementById('alertsNote').textContent = t('alertsNote');
+            document.getElementById('footerNote').textContent = t('footer');
+            document.getElementById('langButtonTop').textContent = t('language') === 'العربية' ? 'English' : 'العربية';
+            document.getElementById('langButtonSide').textContent = t('language') === 'العربية' ? 'English' : 'العربية';
+            document.getElementById('refreshTopButton').textContent = t('refreshTop');
+            document.getElementById('sideRefreshButton').textContent = t('refreshSide');
+
+            renderData(window.__latestDashboardData || null, window.__latestLogs || []);
+        }
+
+        function toggleLanguage() {
+            applyLanguage(currentLanguage === 'ar' ? 'en' : 'ar');
+        }
+
+        function formatNumber(value) {
+            return Number(value || 0).toLocaleString(currentLanguage === 'ar' ? 'ar-SA' : 'en-US');
+        }
+
+        function formatDate(value) {
+            return new Date(value).toLocaleString(currentLanguage === 'ar' ? 'ar-SA' : 'en-US');
+        }
+
+        async function refreshData() {
+            try {
+                const [statsResponse, logsResponse] = await Promise.all([
+                    fetch(`${API_BASE}/dashboard/stats?hours_ago=24`),
+                    fetch(`${API_BASE}/logs?hours_ago=24&limit=6`)
+                ]);
+                const statsData = await statsResponse.json();
+                const logsData = await logsResponse.json();
+                window.__latestDashboardData = statsData;
+                window.__latestLogs = logsData;
+                renderData(statsData, logsData);
+            } catch (error) {
+                console.error('Refresh failed:', error);
+                showError(currentLanguage === 'ar' ? 'تعذر تحديث البيانات' : 'Unable to refresh data');
+            }
+        }
+
+        function renderData(statsData, logsData) {
+            if (statsData) {
+                document.getElementById('metricUsersValue').textContent = formatNumber(statsData.total_users);
+                document.getElementById('metricQueriesValue').textContent = formatNumber(statsData.total_queries);
+                document.getElementById('metricAlertsValue').textContent = formatNumber(statsData.total_alerts);
+                document.getElementById('detailAllowedValue').textContent = formatNumber(statsData.allowed_queries_24h);
+                document.getElementById('detailWarnedValue').textContent = formatNumber(statsData.warned_queries_24h);
+                document.getElementById('detailBlockedValue').textContent = formatNumber(statsData.blocked_queries_24h);
+                updateQueryChart(statsData.query_distribution);
+                updateHighRiskUsers(statsData.high_risk_users || []);
+                updateAlerts(statsData.recent_alerts || []);
+                updateTimeline(logsData || []);
+            } else {
+                updateQueryChart({ ALLOWED: 0, WARNED: 0, BLOCKED: 0 });
+                updateHighRiskUsers([]);
+                updateAlerts([]);
+                updateTimeline([]);
+            }
+            updateLastRefresh();
+        }
+
+        function updateQueryChart(distribution) {
+            const chart = document.getElementById('queryChart');
+            const allowed = Number(distribution?.ALLOWED || 0);
+            const warned = Number(distribution?.WARNED || 0);
+            const blocked = Number(distribution?.BLOCKED || 0);
+            const maxValue = Math.max(allowed, warned, blocked, 1);
+            const labels = currentLanguage === 'ar'
+                ? { allowed: t('chartAllowed'), warned: t('chartWarned'), blocked: t('chartBlocked') }
+                : { allowed: t('chartAllowed'), warned: t('chartWarned'), blocked: t('chartBlocked') };
+
+            chart.innerHTML = `
+                <div class="bar success" style="height: ${(allowed / maxValue) * 180 + 24}px;">
+                    <div class="bar-value">${formatNumber(allowed)}</div>
+                    <div class="bar-label">${labels.allowed}</div>
+                </div>
+                <div class="bar warning" style="height: ${(warned / maxValue) * 180 + 24}px;">
+                    <div class="bar-value">${formatNumber(warned)}</div>
+                    <div class="bar-label">${labels.warned}</div>
+                </div>
+                <div class="bar danger" style="height: ${(blocked / maxValue) * 180 + 24}px;">
+                    <div class="bar-value">${formatNumber(blocked)}</div>
+                    <div class="bar-label">${labels.blocked}</div>
+                </div>
+            `;
+        }
+
+        function updateHighRiskUsers(users) {
+            const usersList = document.getElementById('riskUsersList');
+            if (!users.length) {
+                usersList.innerHTML = `<div class="item" style="text-align:center; color:var(--muted);">${t('noRisk')}</div>`;
+                return;
+            }
+
+            usersList.innerHTML = users.map(user => `
+                <div class="item">
+                    <div class="item-row">
+                        <span class="name">${user.username}</span>
+                        <span class="badge">${formatNumber(user.high_risk_queries)} ${currentLanguage === 'ar' ? t('queries') : t('queries')}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateAlerts(alerts) {
+            const alertsList = document.getElementById('alertsList');
+            if (!alerts.length) {
+                alertsList.innerHTML = `<div class="item" style="text-align:center; color:var(--muted);">${t('noAlerts')}</div>`;
+                return;
+            }
+
+            alertsList.innerHTML = alerts.slice(0, 8).map(alert => `
+                <div class="item alert-item ${String(alert.severity || '').toLowerCase()}">
+                    <div class="item-row" style="margin-bottom: 8px; align-items: flex-start;">
+                        <div>
+                            <span class="alert-severity severity-${String(alert.severity || '').toLowerCase()}">${alert.severity || ''}</span>
+                            <strong class="name">${alert.alert_type || ''}</strong>
+                        </div>
+                        <span class="time">${formatDate(alert.created_at)}</span>
+                    </div>
+                    <div style="color:#c6d8cf; line-height:1.8;">${alert.message || ''}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateTimeline(logs) {
+            const timeline = document.getElementById('recentDecisionsList');
+            if (!logs.length) {
+                timeline.innerHTML = `<div class="item" style="text-align:center; color:var(--muted);">${t('noDecisions')}</div>`;
+                return;
+            }
+
+            timeline.innerHTML = logs.map(log => {
+                const actionClass = String(log.action_taken || '').toLowerCase();
+                const actionText = currentLanguage === 'ar'
+                    ? (actionClass === 'allowed' ? t('actionAllowed') : actionClass === 'warned' ? t('actionWarned') : t('actionBlocked'))
+                    : (actionClass === 'allowed' ? t('actionAllowed') : actionClass === 'warned' ? t('actionWarned') : t('actionBlocked'));
+                return `
+                    <div class="timeline-item">
+                        <div class="topline">
+                            <span class="action action-${actionClass}">${actionText}</span>
+                            <span class="time">${formatDate(log.submitted_at)}</span>
+                        </div>
+                        <div class="query">${log.query_text}</div>
+                        <div class="meta" style="margin-top: 8px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                            <span>${t('userLabel')}: ${log.user_id}</span>
+                            <span>${t('scoreLabel')}: ${formatNumber(log.risk_score)}</span>
+                            <span>${currentLanguage === 'ar' ? 'النوع' : 'Type'}: ${log.query_type}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateLastRefresh() {
+            const now = new Date();
+            const label = currentLanguage === 'ar' ? 'آخر تحديث:' : 'Last updated:';
+            document.getElementById('systemLangValue').textContent = currentLanguage === 'ar' ? 'العربية' : 'English';
+            document.getElementById('systemModeValue').textContent = currentLanguage === 'ar' ? 'جاهز للمراقبة' : 'Ready for monitoring';
+            document.getElementById('systemRuleValue').textContent = currentLanguage === 'ar' ? 'تقييم فوري' : 'Immediate assessment';
+            document.querySelector('.topbar .badge').textContent = t('liveBadge');
+            const existing = document.getElementById('lastRefreshGlobal');
+            if (existing) {
+                existing.textContent = `${label} ${currentLanguage === 'ar' ? now.toLocaleTimeString('ar-SA') : now.toLocaleTimeString('en-US')}`;
+            }
+        }
+
+        function showError(message) {
+            alert(message);
+        }
+
+        window.addEventListener('load', () => {
+            refreshData();
+            applyLanguage(currentLanguage);
+        });
+    </script>
+</body>
+</html>
